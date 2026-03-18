@@ -1,154 +1,75 @@
 .control-panel {
+  border: 1px solid #274161;
+  border-radius: 12px;
+  background: #12263e;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
+  gap: 10px;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background-color: #1a1a2e;
-  border-radius: 8px;
 }
 
-.step-info {
+.button-row {
   display: flex;
-  align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
-.step-counter {
-  font-size: 14px;
-  color: #b3b3b3;
-  font-weight: 500;
-}
-
-.control-buttons {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.control-button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border: none;
-  border-radius: 6px;
-  background-color: #2d2d44;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 500;
+.button-row button {
+  border: 1px solid #4d6784;
+  background: #1a314d;
+  color: #d9ebff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
-.control-button:hover:not(:disabled) {
-  background-color: #3d3d5c;
-}
-
-.control-button:disabled {
-  opacity: 0.5;
+.button-row button:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-.control-button.play-button {
-  background-color: #ffa116;
-  color: #1a1a2e;
+.button-row button:nth-child(2) {
+  border-color: #f0a93a;
+  background: #f0a93a;
+  color: #1f3450;
+  font-weight: 700;
 }
 
-.control-button.play-button:hover {
-  background-color: #ffb84d;
+.speed-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
-.button-icon {
+.speed-row span {
   font-size: 12px;
+  color: #9fc2e7;
+  font-weight: 600;
 }
 
-.button-text {
-  font-weight: 500;
+.speed-options {
+  display: flex;
+  gap: 6px;
 }
 
-.shortcut-hint {
+.speed-btn {
+  border: 1px solid #5a7393;
+  border-radius: 999px;
+  background: #1a2c43;
+  color: #bcd7f6;
   font-size: 11px;
-  color: #888;
-  margin-left: 4px;
-}
-
-.control-button.play-button .shortcut-hint {
-  color: #1a1a2e;
-  opacity: 0.7;
-}
-
-.control-button.reset-button {
-  background-color: #374151;
-}
-
-.control-button.reset-button:hover {
-  background-color: #4b5563;
-}
-
-/* 进度条容器 */
-.progress-container {
-  width: 100%;
-  padding: 8px 0;
-}
-
-/* 进度条滑块 */
-.progress-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 8px;
-  border-radius: 4px;
-  outline: none;
+  padding: 4px 8px;
   cursor: pointer;
-  transition: background 0.2s ease;
 }
 
-/* 滑块轨道 - WebKit */
-.progress-slider::-webkit-slider-runnable-track {
-  height: 8px;
-  border-radius: 4px;
-}
-
-/* 滑块把手 - WebKit */
-.progress-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #4ade80;
-  cursor: pointer;
-  margin-top: -5px;
-  box-shadow: 0 2px 6px rgba(74, 222, 128, 0.4);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.progress-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
-  box-shadow: 0 2px 10px rgba(74, 222, 128, 0.6);
-}
-
-/* 滑块把手 - Firefox */
-.progress-slider::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #4ade80;
-  cursor: pointer;
-  border: none;
-  box-shadow: 0 2px 6px rgba(74, 222, 128, 0.4);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.progress-slider::-moz-range-thumb:hover {
-  transform: scale(1.15);
-  box-shadow: 0 2px 10px rgba(74, 222, 128, 0.6);
-}
-
-/* 滑块轨道 - Firefox */
-.progress-slider::-moz-range-track {
-  height: 8px;
-  border-radius: 4px;
-  background: transparent;
+.speed-btn.active {
+  background: #2f9c58;
+  border-color: #2f9c58;
+  color: #f5fff8;
+  font-weight: 700;
 }

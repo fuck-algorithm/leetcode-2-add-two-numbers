@@ -1,37 +1,55 @@
+import { HOT_100_URL, LEETCODE_PROBLEM_URL, PROBLEM_TITLE, REPOSITORY_URL } from '../config/site'
 import './Header.css'
 
-const LEETCODE_URL = 'https://leetcode.cn/problems/add-two-numbers/'
-const GITHUB_URL = 'https://github.com/fuck-algorithm/leetcode-2-add-two-numbers'
+interface HeaderProps {
+  stars: number
+  loadingStars: boolean
+  onOpenIdea: () => void
+}
 
-export function Header() {
+export function Header({ stars, loadingStars, onOpenIdea }: HeaderProps) {
   return (
     <header className="header">
-      <a
-        href={LEETCODE_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="header-title"
-        data-testid="leetcode-link"
-      >
-        2. 两数相加
-      </a>
-      <a
-        href={GITHUB_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="github-link"
-        data-testid="github-link"
-        aria-label="GitHub Repository"
-      >
-        <svg
-          className="github-icon"
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          xmlns="http://www.w3.org/2000/svg"
+      <div className="header-left">
+        <a href={HOT_100_URL} target="_blank" rel="noopener noreferrer" className="back-link">
+          ← 返回 Leetcode Hot 100
+        </a>
+      </div>
+
+      <div className="header-center">
+        <a
+          href={LEETCODE_PROBLEM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="problem-title-link"
+          data-testid="leetcode-link"
         >
-          <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" />
-        </svg>
-      </a>
+          {PROBLEM_TITLE}
+        </a>
+      </div>
+
+      <div className="header-right">
+        <button type="button" className="idea-button" onClick={onOpenIdea}>
+          算法思路
+        </button>
+
+        <a
+          href={REPOSITORY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="github-link"
+          data-testid="github-link"
+          title="单击去 GitHub 给项目点个 Star 支持一下"
+          aria-label="GitHub Repository"
+        >
+          <svg className="github-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.1.8-.26.8-.58v-2.2c-3.34.72-4.04-1.42-4.04-1.42-.54-1.38-1.32-1.75-1.32-1.75-1.1-.75.08-.73.08-.73 1.2.09 1.83 1.23 1.83 1.23 1.07 1.83 2.8 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.34-5.47-5.93 0-1.32.47-2.38 1.24-3.22-.13-.3-.54-1.53.11-3.18 0 0 1.01-.32 3.3 1.23a11.53 11.53 0 0 1 6.02 0c2.3-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.88.12 3.18.76.84 1.23 1.9 1.23 3.22 0 4.6-2.8 5.63-5.48 5.92.44.38.82 1.1.82 2.22v3.3c0 .32.2.69.8.57A12 12 0 0 0 24 12c0-6.63-5.37-12-12-12Z" />
+          </svg>
+          <span className="star-count" data-testid="github-stars">
+            ★ {loadingStars ? '...' : stars}
+          </span>
+        </a>
+      </div>
     </header>
   )
 }

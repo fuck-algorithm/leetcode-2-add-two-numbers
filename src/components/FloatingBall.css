@@ -1,77 +1,59 @@
 .floating-ball-container {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1000;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1300;
 }
 
 .floating-ball {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid #5ca273;
+  background: linear-gradient(160deg, #2ca25f, #258654);
+  color: #f4fff7;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #07c160 0%, #06ad56 100%);
-  box-shadow: 0 4px 12px rgba(7, 193, 96, 0.4);
+  gap: 2px;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 7px 20px rgba(18, 108, 52, 0.38);
 }
 
-.floating-ball:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 16px rgba(7, 193, 96, 0.5);
-}
-
-.wechat-icon {
+.group-icon {
   width: 24px;
   height: 24px;
-  color: #ffffff;
 }
 
-.ball-text {
-  font-size: 10px;
-  color: #ffffff;
-  font-weight: 500;
-  margin-top: 2px;
+.floating-ball span {
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .qr-popup {
   position: absolute;
-  bottom: 70px;
   right: 0;
-  background-color: #ffffff;
-  border-radius: 12px;
-  padding: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  animation: fadeIn 0.2s ease;
-  min-width: 280px;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  bottom: 76px;
+  width: 280px;
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px solid #dbe4ec;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  padding: 10px;
 }
 
 .qr-image {
   width: 100%;
   height: auto;
-  border-radius: 8px;
+  display: block;
   object-fit: contain;
-  aspect-ratio: auto;
 }
 
-.qr-hint {
-  margin-top: 12px;
-  font-size: 13px;
-  color: #666;
+.qr-text {
+  margin: 8px 2px 0;
+  color: #294062;
   text-align: center;
+  font-size: 12px;
   line-height: 1.5;
 }

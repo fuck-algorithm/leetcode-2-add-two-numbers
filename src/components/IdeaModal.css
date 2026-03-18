@@ -1,0 +1,59 @@
+.idea-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+}
+
+.idea-modal-mask {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: rgba(3, 10, 20, 0.72);
+}
+
+.idea-modal {
+  position: relative;
+  width: min(760px, 92vw);
+  max-height: 78vh;
+  overflow: auto;
+  background: #f8fbff;
+  color: #1a2a3f;
+  border-radius: 14px;
+  border: 1px solid #c8d6e8;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25);
+  z-index: 1;
+}
+
+.idea-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid #dbe6f2;
+}
+
+.idea-modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  color: #123055;
+}
+
+.idea-modal-header button {
+  border: 1px solid #8ea8c3;
+  background: #eaf2fb;
+  color: #1f3a5c;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.idea-modal-body {
+  margin: 0;
+  padding: 16px;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-size: 14px;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+}

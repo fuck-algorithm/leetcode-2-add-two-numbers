@@ -1,73 +1,120 @@
 import { useMemo } from 'react'
 import Prism from 'prismjs'
 import 'prismjs/components/prism-java'
+import 'prismjs/components/prism-python'
+import 'prismjs/components/prism-go'
+import 'prismjs/components/prism-javascript'
 import 'prismjs/themes/prism-tomorrow.css'
-import { VariableState } from '../core/types'
-import { CODE_LINES_ARRAY } from '../core/javaCode'
+import { DebugVariable, Language, SolutionDefinition } from '../algorithms/types'
 import './CodePanel.css'
 
-interface CodePanelProps {
-  currentLine: number
-  variables: VariableState[]
+const LANGUAGE_OPTIONS: Language[] = ['java', 'python', 'go', 'javascript']
+
+const PRISM_LANGUAGE_MAP: Record<Language, string> = {
+  java: 'java',
+  python: 'python',
+  go: 'go',
+  javascript: 'javascript',
 }
 
-export function CodePanel({ currentLine, variables }: CodePanelProps) {
-  // 预先高亮所有代码行
-  const highlightedLines = useMemo(() => {
-    return CODE_LINES_ARRAY.map((line) => {
-      // 保留前导空格，只高亮代码部分
-      const leadingSpaces = line.match(/^(\s*)/)?.[1] || ''
-      const codeContent = line.slice(leadingSpaces.length)
-      const highlighted = codeContent
-        ? Prism.highlight(codeContent, Prism.languages.java!, 'java')
-        : ''
-      return { leadingSpaces, highlighted, original: line }
-    })
-  }, [])
+interface CodePanelProps {
+  solution: SolutionDefinition
+  language: Language
+  onLanguageChange: (language: Language) => void
+  activeToken: string
+  debugVars: DebugVariable[]
+}
 
-  // 根据行号获取该行的变量
-  const getVariablesForLine = (lineNumber: number): VariableState[] => {
-    return variables.filter((v) => v.line === lineNumber)
-  }
+interface RenderLine {
+  line: string
+  html: string
+}
+
+function sortVars(vars: DebugVariable[]): DebugVariable[] {
+  return [...vars].sort((a, b) => a.name.localeCompare(b.name))
+}
+
+export function CodePanel({
+  solution,
+  language,
+  onLanguageChange,
+  activeToken,
+  debugVars,
+}: CodePanelProps) {
+  const codeBundle = solution.codeByLanguage[language]
+  const lines = useMemo(() => codeBundle.source.split('\n'), [codeBundle.source])
+  const activeLines = useMemo(() => new Set(codeBundle.lineMap[activeToken] ?? []), [codeBundle.lineMap, activeToken])
+
+  const renderedLines = useMemo(() => {
+    const prismKey = PRISM_LANGUAGE_MAP[language]
+    const grammar = (Prism.languages[prismKey] ?? Prism.languages.javascript) as Prism.Grammar
+    return lines.map<RenderLine>((line) => ({
+      line,
+      html: Prism.highlight(line || ' ', grammar, prismKey),
+    }))
+  }, [lines, language])
+
+  const varsByLine = useMemo(() => {
+    const next = new Map<number, DebugVariable[]>()
+    for (const variable of debugVars) {
+      const mappedLines = codeBundle.lineMap[variable.token] ?? []
+      for (const lineNumber of mappedLines) {
+        const exists = next.get(lineNumber) ?? []
+        exists.push(variable)
+        next.set(lineNumber, exists)
+      }
+    }
+    for (const [lineNumber, vars] of next.entries()) {
+      next.set(lineNumber, sortVars(vars))
+    }
+    return next
+  }, [codeBundle.lineMap, debugVars])
 
   return (
-    <div className="code-panel" data-testid="code-panel">
+    <aside className="code-panel" data-testid="code-panel">
       <div className="code-header">
-        <span className="code-language">Java</span>
+        <div className="code-header-title">{solution.name}</div>
+        <div className="language-switcher">
+          {LANGUAGE_OPTIONS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={option === language ? 'lang-btn active' : 'lang-btn'}
+              onClick={() => onLanguageChange(option)}
+            >
+              {option === 'javascript' ? 'JavaScript' : option.toUpperCase()}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="code-container">
-        <pre className="code-pre">
-          {highlightedLines.map((lineData, index) => {
-            const lineNumber = index + 1
-            const isHighlighted = lineNumber === currentLine
-            const lineVariables = getVariablesForLine(lineNumber)
 
+      <div className="code-body">
+        <pre className="code-pre">
+          {renderedLines.map((line, index) => {
+            const lineNumber = index + 1
+            const vars = varsByLine.get(lineNumber) ?? []
             return (
               <div
-                key={index}
-                className={`code-line ${isHighlighted ? 'highlighted' : ''}`}
+                key={lineNumber}
+                className={activeLines.has(lineNumber) ? 'code-line active' : 'code-line'}
                 data-testid={`code-line-${lineNumber}`}
-                data-highlighted={isHighlighted}
               >
-                <span className="line-number">{lineNumber}</span>
-                <code className="language-java">
-                  <span className="leading-spaces">{lineData.leadingSpaces}</span>
-                  <span dangerouslySetInnerHTML={{ __html: lineData.highlighted }} />
-                </code>
-                {lineVariables.length > 0 && (
-                  <span className="variable-values" data-testid={`variables-line-${lineNumber}`}>
-                    {lineVariables.map((v, i) => (
-                      <span key={i} className={`variable-badge ${v.type}`}>
-                        {v.name}: {v.value}
+                <span className="line-no">{lineNumber}</span>
+                <code className={`language-${PRISM_LANGUAGE_MAP[language]}`} dangerouslySetInnerHTML={{ __html: line.html }} />
+                {vars.length > 0 ? (
+                  <span className="line-vars">
+                    {vars.map((variable, varIndex) => (
+                      <span key={`${variable.name}-${varIndex}`} className={`var-pill ${variable.type}`}>
+                        {variable.name}: {variable.value}
                       </span>
                     ))}
                   </span>
-                )}
+                ) : null}
               </div>
             )
           })}
         </pre>
       </div>
-    </div>
+    </aside>
   )
 }

@@ -1,54 +1,54 @@
-import { useEffect, useCallback } from 'react'
+import { useEffect } from 'react'
 
-interface KeyboardShortcutsOptions {
+interface KeyboardShortcutHandlers {
   onPrevious: () => void
   onNext: () => void
   onPlayPause: () => void
+  onReset: () => void
 }
 
-/**
- * 键盘快捷键 Hook
- * - 左方向键: 上一步
- * - 右方向键: 下一步
- * - 空格键: 播放/暂停
- */
+function shouldIgnoreEvent(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName.toLowerCase()
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return true
+  return target.isContentEditable
+}
+
 export function useKeyboardShortcuts({
   onPrevious,
   onNext,
   onPlayPause,
-}: KeyboardShortcutsOptions) {
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      // 忽略在输入框中的按键
-      if (
-        event.target instanceof HTMLInputElement ||
-        event.target instanceof HTMLTextAreaElement
-      ) {
+  onReset,
+}: KeyboardShortcutHandlers) {
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if (shouldIgnoreEvent(event.target)) return
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        onPrevious()
         return
       }
 
-      switch (event.key) {
-        case 'ArrowLeft':
-          event.preventDefault()
-          onPrevious()
-          break
-        case 'ArrowRight':
-          event.preventDefault()
-          onNext()
-          break
-        case ' ':
-          event.preventDefault()
-          onPlayPause()
-          break
+      if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        onNext()
+        return
       }
-    },
-    [onPrevious, onNext, onPlayPause]
-  )
 
-  useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown)
+      if (event.key === ' ' || event.code === 'Space') {
+        event.preventDefault()
+        onPlayPause()
+        return
+      }
+
+      if (event.key.toLowerCase() === 'r') {
+        event.preventDefault()
+        onReset()
+      }
     }
-  }, [handleKeyDown])
+
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [onNext, onPlayPause, onPrevious, onReset])
 }

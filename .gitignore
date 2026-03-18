@@ -1,1 +1,6 @@
 node_modules
+dist
+.pm2
+.codex-service-port
+tsconfig.tsbuildinfo
+.DS_Store

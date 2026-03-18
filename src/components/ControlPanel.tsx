@@ -1,103 +1,74 @@
+import { PLAY_SPEED_OPTIONS } from '../config/site'
+import { Timeline } from './Timeline'
 import './ControlPanel.css'
 
 interface ControlPanelProps {
   currentStep: number
   totalSteps: number
   isPlaying: boolean
+  speed: number
   onPrevious: () => void
   onNext: () => void
   onPlayPause: () => void
   onReset: () => void
   onSeek: (step: number) => void
+  onSpeedChange: (speed: number) => void
+  onShare: () => void
 }
 
 export function ControlPanel({
   currentStep,
   totalSteps,
   isPlaying,
+  speed,
   onPrevious,
   onNext,
   onPlayPause,
   onReset,
   onSeek,
+  onSpeedChange,
+  onShare,
 }: ControlPanelProps) {
-  const isFirstStep = currentStep === 0
-  const isLastStep = currentStep >= totalSteps - 1
-  const progress = totalSteps > 1 ? (currentStep / (totalSteps - 1)) * 100 : 0
-
-  const handleProgressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value, 10)
-    onSeek(value)
-  }
+  const isFirst = currentStep <= 0
+  const isLast = currentStep >= totalSteps - 1
 
   return (
-    <div className="control-panel" data-testid="control-panel">
-      <div className="step-info">
-        <span className="step-counter">
-          步骤 {currentStep + 1} / {totalSteps}
-        </span>
-      </div>
-      <div className="control-buttons">
-        <button
-          className="control-button reset-button"
-          onClick={onReset}
-          data-testid="reset-button"
-          aria-label="重置"
-        >
-          <span className="button-icon">⟲</span>
-          <span className="button-text">重置</span>
+    <section className="control-panel" data-testid="control-panel">
+      <div className="button-row">
+        <button type="button" onClick={onPrevious} disabled={isFirst} data-testid="prev-button">
+          上一步 (←)
         </button>
-
-        <button
-          className="control-button"
-          onClick={onPrevious}
-          disabled={isFirstStep}
-          data-testid="prev-button"
-          aria-label="上一步"
-        >
-          <span className="button-icon">◀</span>
-          <span className="button-text">上一步</span>
-          <span className="shortcut-hint">(←)</span>
+        <button type="button" onClick={onPlayPause} data-testid="play-pause-button">
+          {isPlaying ? '暂停 (Space)' : '播放 (Space)'}
         </button>
-
-        <button
-          className="control-button play-button"
-          onClick={onPlayPause}
-          data-testid="play-pause-button"
-          aria-label={isPlaying ? '暂停' : '播放'}
-        >
-          <span className="button-icon">{isPlaying ? '⏸' : '▶'}</span>
-          <span className="button-text">{isPlaying ? '暂停' : '播放'}</span>
-          <span className="shortcut-hint">(Space)</span>
+        <button type="button" onClick={onNext} disabled={isLast} data-testid="next-button">
+          下一步 (→)
         </button>
-
-        <button
-          className="control-button"
-          onClick={onNext}
-          disabled={isLastStep}
-          data-testid="next-button"
-          aria-label="下一步"
-        >
-          <span className="button-text">下一步</span>
-          <span className="button-icon">▶</span>
-          <span className="shortcut-hint">(→)</span>
+        <button type="button" onClick={onReset} data-testid="reset-button">
+          重置 (R)
+        </button>
+        <button type="button" onClick={onShare}>
+          导出分享
         </button>
       </div>
 
-      <div className="progress-container">
-        <input
-          type="range"
-          className="progress-slider"
-          min={0}
-          max={totalSteps - 1}
-          value={currentStep}
-          onChange={handleProgressChange}
-          data-testid="progress-slider"
-          style={{
-            background: `linear-gradient(to right, #4ade80 0%, #4ade80 ${progress}%, #4b5563 ${progress}%, #4b5563 100%)`
-          }}
-        />
+      <div className="speed-row">
+        <span>播放速度</span>
+        <div className="speed-options">
+          {PLAY_SPEED_OPTIONS.map((option) => (
+            <button
+              type="button"
+              key={option}
+              className={option === speed ? 'speed-btn active' : 'speed-btn'}
+              onClick={() => onSpeedChange(option)}
+            >
+              {option.toFixed(1)}x
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
+
+      <Timeline currentStep={currentStep} totalSteps={totalSteps} onSeek={onSeek} />
+    </section>
   )
 }
