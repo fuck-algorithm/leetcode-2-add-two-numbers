@@ -30,9 +30,23 @@ function resolveColor(row: 'l1' | 'l2' | 'result'): string {
 }
 
 function pointerLabel(row: 'l1' | 'l2' | 'result'): string {
-  if (row === 'l1') return 'L1'
-  if (row === 'l2') return 'L2'
-  return 'P'
+  if (row === 'l1') return 'L1 当前位'
+  if (row === 'l2') return 'L2 当前位'
+  return '结果尾指针'
+}
+
+function explainFlow(kind: AlgorithmSnapshot['flows'][number]['kind'], value?: string): string {
+  const labels: Record<AlgorithmSnapshot['flows'][number]['kind'], string> = {
+    l1_to_sum: 'L1 当前位',
+    l2_to_sum: 'L2 当前位',
+    carry_to_sum: '上一轮进位',
+    sum_to_result: '本位写入结果',
+    sum_to_carry: '进位传给下一位',
+    recurse_in: '递归处理下一位',
+    recurse_out: '子递归结果返回',
+  }
+  const label = labels[kind]
+  return value ? `${label}：${value}` : label
 }
 
 function getPointFromPointer(geometry: RowGeometry, pointer: number): Point {
@@ -90,7 +104,7 @@ function drawListRow(params: {
     .attr('y', y + 5)
     .attr('class', 'row-title')
     .attr('fill', color)
-    .text(row.toUpperCase())
+    .text(row === 'result' ? '结果链表' : `链表 ${row.toUpperCase()}`)
 
   values.forEach((value, index) => {
     const x = startX + index * spacing
@@ -119,7 +133,7 @@ function drawListRow(params: {
       .attr('x', NODE_WIDTH / 2)
       .attr('y', NODE_HEIGHT + 14)
       .attr('class', 'node-index')
-      .text(String(index))
+      .text(`节点 ${index}`)
 
     if (pointer === index) {
       nodeGroup
@@ -215,7 +229,7 @@ function drawComputeArea(
     .attr('x', x)
     .attr('y', y + 22)
     .attr('class', 'compute-expression')
-    .text(`digit=${digitValue}, nextCarry=${snapshot.carryOut}`)
+    .text(`本位写 ${digitValue}；进位给下一位 ${snapshot.carryOut}`)
 
   const carryX = x + 170
   const carryY = y - 4
@@ -233,7 +247,7 @@ function drawComputeArea(
     .attr('x', carryX)
     .attr('y', carryY - 8)
     .attr('class', 'carry-label')
-    .text('Carry')
+    .text('进位给下一位')
 
   root
     .append('text')
@@ -342,12 +356,14 @@ export function drawScene({ root, width, height, snapshot, scene }: DrawScenePar
     .attr('class', 'scene-title')
     .text('算法分镜画布（支持拖拽/缩放）')
 
-  const noteText = snapshot.notes.join(' · ')
+  const noteText = snapshot.notes[0] ?? '从当前位开始处理，空节点按 0 计算'
   root
     .append('text')
     .attr('x', width / 2)
     .attr('y', 34)
     .attr('class', 'scene-note')
+    .text(noteText)
+    .append('title')
     .text(noteText)
 
   const l1Geometry = drawListRow({
@@ -414,7 +430,7 @@ export function drawScene({ root, width, height, snapshot, scene }: DrawScenePar
   snapshot.flows.forEach((flow) => {
     const from = sourceMap[flow.kind]
     const to = targetMap[flow.kind]
-    const label = flow.value ? `${flow.label}: ${flow.value}` : flow.label
+    const label = explainFlow(flow.kind, flow.value)
     const color = flow.kind.includes('recurse') ? '#f08a5d' : flow.kind.includes('carry') ? '#f1c05a' : '#7bc1ff'
     drawArrow(root, from, to, color, label)
   })

@@ -26,9 +26,9 @@
 }
 
 .side-column {
-  flex: 1;
-  min-width: 410px;
-  max-width: 46%;
+  flex: 0 0 clamp(320px, 28vw, 420px);
+  min-width: 320px;
+  max-width: 36%;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -45,16 +45,44 @@
   border-radius: 10px;
   background: #102236;
   padding: 8px 10px;
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
+  display: grid;
+  gap: 4px;
   font-size: 13px;
+}
+
+.step-explanation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .step-description-title {
   color: #f3b54c;
   font-weight: 700;
-  flex-shrink: 0;
+}
+
+.step-counter,
+.step-description-detail {
+  color: #8fa8c2;
+  font-size: 11px;
+}
+
+.step-description p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.step-description .step-next-hint {
+  display: flex;
+  gap: 6px;
+  color: #b7cee4;
+}
+
+.step-next-hint span {
+  flex: none;
+  color: #67c8a1;
+  font-weight: 700;
 }
 
 .share-toast {

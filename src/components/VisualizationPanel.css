@@ -50,6 +50,17 @@
   text-anchor: middle;
 }
 
+.flow-group {
+  pointer-events: none;
+}
+
+.flow-label {
+  paint-order: stroke;
+  stroke: #0d1b2c;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
 .row-title {
   font-size: 12px;
   font-weight: 700;

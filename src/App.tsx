@@ -12,6 +12,7 @@ import { useGithubStars } from './hooks/useGithubStars'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useStoredPreference } from './hooks/useStoredPreference'
 import { parseListInput } from './utils/input'
+import { explainStep } from './core/stepExplanation'
 import './App.css'
 
 const DEFAULT_L1 = [2, 4, 3]
@@ -106,6 +107,7 @@ function App() {
   }, [shareMessage])
 
   const current = steps[currentStep] ?? steps[0]
+  const explanation = current ? explainStep(current, steps[currentStep + 1]) : null
 
   const goPrevious = useCallback(() => setCurrentStep((prev) => Math.max(0, prev - 1)), [])
   const goNext = useCallback(
@@ -176,10 +178,17 @@ function App() {
       <main className="app-main">
         <section className="canvas-column">
           <VisualizationPanel snapshot={current.snapshot} scene={activeSolution.scene} />
-          <div className="step-description">
-            <span className="step-description-title">当前步骤</span>
-            <span>{current.description}</span>
-          </div>
+          {explanation ? (
+            <div className="step-description" data-testid="step-explanation" aria-live="polite">
+              <div className="step-explanation-heading">
+                <span className="step-description-title">{explanation.operation}</span>
+                <span className="step-counter">第 {currentStep + 1} / {steps.length} 步</span>
+              </div>
+              <p>{explanation.narration}</p>
+              <p className="step-next-hint"><span>下一步</span>{explanation.nextHint}</p>
+              <span className="step-description-detail">代码位置：{current.description}</span>
+            </div>
+          ) : null}
         </section>
 
         <section className="side-column">

@@ -5,120 +5,200 @@
   border-radius: 12px;
   overflow: hidden;
   background: #0d1a2a;
-  min-height: 320px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .code-header {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 10px 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
   border-bottom: 1px solid #274161;
   background: #13253b;
 }
 
 .code-header-title {
-  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
   color: #e2efff;
+  font-size: 12px;
   font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .language-switcher {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  flex: none;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #304762;
+  border-radius: 8px;
+  background: #0d1a2a;
 }
 
 .lang-btn {
-  border: 1px solid #476180;
-  background: #1a2e47;
-  color: #bdd7f6;
-  border-radius: 999px;
-  font-size: 11px;
-  padding: 4px 9px;
+  border: 0;
+  background: transparent;
+  color: #9fb5ce;
+  border-radius: 5px;
+  font-size: 10px;
+  line-height: 1.2;
+  padding: 5px 7px;
   cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.lang-btn:hover {
+  color: #e5f0ff;
 }
 
 .lang-btn.active {
   background: #f0a93a;
-  border-color: #f0a93a;
   color: #20344c;
   font-weight: 700;
 }
 
 .code-body {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
-  padding: 8px 0;
+  overscroll-behavior: contain;
+  scrollbar-color: #35516e #0d1a2a;
+  scrollbar-width: thin;
 }
 
 .code-pre {
+  min-width: max-content;
   margin: 0;
-  padding: 0 0 6px;
+  padding: 8px 0 12px;
+  color: #d9e5f2;
   font-size: 12px;
-  line-height: 1.5;
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  line-height: 1.65;
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+  tab-size: 4;
 }
 
 .code-line {
   display: grid;
-  grid-template-columns: 30px minmax(220px, 1fr) auto;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 2px 10px;
-  min-height: 21px;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  min-height: 22px;
+  padding: 1px 14px 1px 8px;
+  border-left: 3px solid transparent;
+}
+
+.code-line:hover {
+  background: rgba(120, 157, 194, 0.07);
 }
 
 .code-line.active {
-  background: rgba(240, 169, 58, 0.18);
-  border-left: 3px solid #f0a93a;
-  padding-left: 7px;
+  border-left-color: #f0a93a;
+  background: linear-gradient(90deg, rgba(240, 169, 58, 0.16), rgba(240, 169, 58, 0.045));
 }
 
 .line-no {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-right: 4px;
+  background: #0d1a2a;
+  color: #617d9d;
   text-align: right;
-  color: #6084ad;
   user-select: none;
 }
 
-.code-line code {
+.code-line.active .line-no {
+  background: #18283a;
+  color: #ffc96b;
+}
+
+.line-content {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
   white-space: pre;
+}
+
+.code-line code[class*='language-'] {
+  display: block;
+  flex: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  white-space: pre;
+}
+
+.code-line code > span {
+  white-space: inherit;
 }
 
 .line-vars {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex: none;
+  flex-wrap: nowrap;
   gap: 4px;
+  padding-left: 10px;
+  border-left: 1px solid #344a62;
 }
 
 .var-pill {
-  border-radius: 6px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: baseline;
   border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 1px 5px;
   font-size: 10px;
-  padding: 2px 6px;
+  line-height: 1.45;
   white-space: nowrap;
-  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+}
+
+.var-name {
+  opacity: 0.72;
+}
+
+.var-value {
+  font-weight: 700;
 }
 
 .var-pill.pointer {
   border-color: #4d7fb0;
-  background: rgba(77, 127, 176, 0.24);
+  background: rgba(77, 127, 176, 0.18);
   color: #b8dbff;
 }
 
 .var-pill.number {
   border-color: #6d9d57;
-  background: rgba(109, 157, 87, 0.2);
+  background: rgba(109, 157, 87, 0.16);
   color: #ceefbb;
 }
 
 .var-pill.node {
   border-color: #c7884d;
-  background: rgba(199, 136, 77, 0.24);
+  background: rgba(199, 136, 77, 0.18);
   color: #ffd9aa;
 }
 
 .var-pill.frame {
-  border-color: #8f8f8f;
-  background: rgba(143, 143, 143, 0.22);
-  color: #eeeeee;
+  border-color: #718096;
+  background: rgba(113, 128, 150, 0.16);
+  color: #d4dfec;
+}
+
+@media (max-width: 1100px) {
+  .code-panel {
+    min-height: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-btn {
+    transition: none;
+  }
 }

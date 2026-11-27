@@ -69,9 +69,13 @@ function createCodeBundles(): Record<'java' | 'python' | 'go' | 'javascript', Co
         'init.pointer': [3],
         'init.carry': [4],
         'loop.check': [5],
+        'loop.alignDigits': [8],
         'loop.readL1': [6],
         'loop.readL2': [7],
         'loop.compute': [8],
+        'loop.splitDigit': [8],
+        'loop.splitCarry': [8],
+        'loop.allocateNode': [9],
         'loop.createNode': [9],
         'loop.updateCarry': [10],
         'loop.moveResult': [11],
@@ -101,9 +105,13 @@ function createCodeBundles(): Record<'java' | 'python' | 'go' | 'javascript', Co
         'init.pointer': [4],
         'init.carry': [5],
         'loop.check': [6],
+        'loop.alignDigits': [9],
         'loop.readL1': [7],
         'loop.readL2': [8],
         'loop.compute': [9],
+        'loop.splitDigit': [9],
+        'loop.splitCarry': [9],
+        'loop.allocateNode': [10],
         'loop.createNode': [10],
         'loop.updateCarry': [11],
         'loop.moveResult': [12],
@@ -136,9 +144,13 @@ function createCodeBundles(): Record<'java' | 'python' | 'go' | 'javascript', Co
         'init.pointer': [3],
         'init.carry': [4],
         'loop.check': [5],
+        'loop.alignDigits': [10],
         'loop.readL1': [8],
         'loop.readL2': [9],
         'loop.compute': [10],
+        'loop.splitDigit': [10],
+        'loop.splitCarry': [10],
+        'loop.allocateNode': [11],
         'loop.createNode': [11],
         'loop.updateCarry': [12],
         'loop.moveResult': [13],
@@ -169,9 +181,13 @@ function createCodeBundles(): Record<'java' | 'python' | 'go' | 'javascript', Co
         'init.pointer': [3],
         'init.carry': [4],
         'loop.check': [5],
+        'loop.alignDigits': [8],
         'loop.readL1': [6],
         'loop.readL2': [7],
         'loop.compute': [8],
+        'loop.splitDigit': [8],
+        'loop.splitCarry': [8],
+        'loop.allocateNode': [9],
         'loop.createNode': [9],
         'loop.updateCarry': [10],
         'loop.moveResult': [11],
@@ -317,6 +333,14 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
     const b = j < l2.length ? (l2[j] ?? 0) : null
 
     pushStep({
+      token: 'loop.alignDigits',
+      description: `对齐第 ${Math.max(i, j) + 1} 位输入`,
+      notes: ['链表从个位开始；本轮按各自当前位置配对，缺少的节点暂按 0 补位'],
+      a,
+      b,
+    })
+
+    pushStep({
       token: 'loop.readL1',
       description: `读取 l1 当前位: ${a ?? 0}`,
       notes: [a === null ? 'l1 已到 null，本轮按 0 处理' : '从 l1 节点读取当前数值'],
@@ -324,17 +348,6 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       b,
       flows: a === null ? [] : [{ kind: 'l1_to_sum', label: 'l1 -> sum', value: String(a) }],
     })
-
-    if (a !== null) {
-      i += 1
-      pushStep({
-        token: 'loop.moveL1',
-        description: 'l1 指针移动到下一节点',
-        notes: ['L1 指针右移，准备下一轮读取'],
-        a,
-        b,
-      })
-    }
 
     pushStep({
       token: 'loop.readL2',
@@ -344,17 +357,6 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       b,
       flows: b === null ? [] : [{ kind: 'l2_to_sum', label: 'l2 -> sum', value: String(b) }],
     })
-
-    if (b !== null) {
-      j += 1
-      pushStep({
-        token: 'loop.moveL2',
-        description: 'l2 指针移动到下一节点',
-        notes: ['L2 指针右移，准备下一轮读取'],
-        a,
-        b,
-      })
-    }
 
     const carryIn = carry
     const sum = (a ?? 0) + (b ?? 0) + carryIn
@@ -377,6 +379,43 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
         { kind: 'l1_to_sum', label: 'l1参与', value: String(a ?? 0) },
         { kind: 'l2_to_sum', label: 'l2参与', value: String(b ?? 0) },
       ],
+    })
+
+    pushStep({
+      token: 'loop.splitDigit',
+      description: `取个位: ${sum} % 10 = ${digit}`,
+      notes: ['余数是当前位要写入结果的数字，整除部分留作进位'],
+      a,
+      b,
+      sum,
+      digit,
+      carryIn,
+      carryOut: nextCarry,
+    })
+
+    pushStep({
+      token: 'loop.splitCarry',
+      description: `算进位: ${sum} / 10 = ${nextCarry}`,
+      notes: ['整除结果代表要加到更高一位的进位'],
+      a,
+      b,
+      sum,
+      digit,
+      carryIn,
+      carryOut: nextCarry,
+      flows: [{ kind: 'sum_to_carry', label: '进位传给下一位', value: String(nextCarry) }],
+    })
+
+    pushStep({
+      token: 'loop.allocateNode',
+      description: `申请新节点对象 ListNode(${digit})`,
+      notes: ['先准备节点对象但还没有接入链表，下一步再连到当前尾节点后面'],
+      a,
+      b,
+      sum,
+      digit,
+      carryIn,
+      carryOut: nextCarry,
     })
 
     result.push(digit)
@@ -420,6 +459,36 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       carryIn,
       carryOut: carry,
     })
+
+    if (a !== null) {
+      i += 1
+      pushStep({
+        token: 'loop.moveL1',
+        description: `L1 指针前进到第 ${i} 位`,
+        notes: ['当前位已经读取并参与求和，L1 前进后不会重复使用它'],
+        a,
+        b,
+        sum,
+        digit,
+        carryIn,
+        carryOut: carry,
+      })
+    }
+
+    if (b !== null) {
+      j += 1
+      pushStep({
+        token: 'loop.moveL2',
+        description: `L2 指针前进到第 ${j} 位`,
+        notes: ['当前位已经读取并参与求和，L2 前进后不会重复使用它'],
+        a,
+        b,
+        sum,
+        digit,
+        carryIn,
+        carryOut: carry,
+      })
+    }
   }
 
   pushStep({

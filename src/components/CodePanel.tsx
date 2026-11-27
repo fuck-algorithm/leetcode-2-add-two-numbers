@@ -26,8 +26,20 @@ interface CodePanelProps {
 }
 
 interface RenderLine {
-  line: string
   html: string
+  indentation: string
+}
+
+function renderIndentation(line: string): string {
+  const indentation = line.match(/^[ \t]*/)?.[0] ?? ''
+  let columns = 0
+  let rendered = ''
+  for (const character of indentation) {
+    const width = character === '\t' ? 4 - (columns % 4) : 1
+    rendered += ' '.repeat(width)
+    columns += width
+  }
+  return rendered
 }
 
 function sortVars(vars: DebugVariable[]): DebugVariable[] {
@@ -48,10 +60,14 @@ export function CodePanel({
   const renderedLines = useMemo(() => {
     const prismKey = PRISM_LANGUAGE_MAP[language]
     const grammar = (Prism.languages[prismKey] ?? Prism.languages.javascript) as Prism.Grammar
-    return lines.map<RenderLine>((line) => ({
-      line,
-      html: Prism.highlight(line || ' ', grammar, prismKey),
-    }))
+    return lines.map<RenderLine>((line) => {
+      const indentation = line.match(/^[ \t]*/)?.[0] ?? ''
+      const code = line.slice(indentation.length)
+      return {
+        indentation: renderIndentation(line),
+        html: Prism.highlight(code || ' ', grammar, prismKey),
+      }
+    })
   }, [lines, language])
 
   const varsByLine = useMemo(() => {
@@ -99,17 +115,23 @@ export function CodePanel({
                 className={activeLines.has(lineNumber) ? 'code-line active' : 'code-line'}
                 data-testid={`code-line-${lineNumber}`}
               >
-                <span className="line-no">{lineNumber}</span>
-                <code className={`language-${PRISM_LANGUAGE_MAP[language]}`} dangerouslySetInnerHTML={{ __html: line.html }} />
-                {vars.length > 0 ? (
-                  <span className="line-vars">
-                    {vars.map((variable, varIndex) => (
-                      <span key={`${variable.name}-${varIndex}`} className={`var-pill ${variable.type}`}>
-                        {variable.name}: {variable.value}
-                      </span>
-                    ))}
-                  </span>
-                ) : null}
+                <span className="line-no" aria-hidden="true">{lineNumber}</span>
+                <div className="line-content">
+                  <code className={`language-${PRISM_LANGUAGE_MAP[language]}`}>
+                    {line.indentation}
+                    <span dangerouslySetInnerHTML={{ __html: line.html }} />
+                  </code>
+                  {vars.length > 0 ? (
+                    <span className="line-vars" aria-label="此步骤变量">
+                      {vars.map((variable, varIndex) => (
+                        <span key={`${variable.name}-${varIndex}`} className={`var-pill ${variable.type}`}>
+                          <span className="var-name">{variable.name}</span>
+                          <span className="var-value">{variable.value}</span>
+                        </span>
+                      ))}
+                    </span>
+                  ) : null}
+                </div>
               </div>
             )
           })}
