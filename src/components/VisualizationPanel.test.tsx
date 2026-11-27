@@ -16,6 +16,7 @@ describe('VisualizationPanel', () => {
           carryOut: 0,
           currentDigits: { l1: 2, l2: 5, sum: 7, digit: 7 },
           nodeStage: 'linked',
+          focus: 'inputs',
           notes: ['测试步骤'],
           flows: [{ kind: 'sum_to_result', label: 'sum -> result', value: '7' }],
           stackFrames: [],

@@ -150,7 +150,7 @@ export function buildRecursiveSteps(l1: number[], l2: number[]): AlgorithmStep[]
     token: string; description: string; notes: string[]; stackFrames: StackFrameState[]
     i: number; j: number; carryIn: number; carryOut: number; a?: number | null; b?: number | null
     sum?: number | null; digit?: number | null; resultPreview?: number[]
-    flows?: AlgorithmSnapshot['flows']; timelineLabel?: string; nodeStage?: AlgorithmSnapshot['nodeStage']
+    flows?: AlgorithmSnapshot['flows']; timelineLabel?: string; nodeStage?: AlgorithmSnapshot['nodeStage']; focus?: AlgorithmSnapshot['focus']
   }) => {
     const resultPreview = params.resultPreview ? [...params.resultPreview] : []
     const a = params.a ?? null
@@ -164,6 +164,7 @@ export function buildRecursiveSteps(l1: number[], l2: number[]): AlgorithmStep[]
         pointers: { l1: pointerAt(params.i, l1.length), l2: pointerAt(params.j, l2.length), result: resultPreview.length > 0 ? 0 : -1 },
         carryIn: params.carryIn, carryOut: params.carryOut, currentDigits: { l1: a, l2: b, sum, digit },
         nodeStage: params.nodeStage ?? 'idle',
+        focus: params.focus ?? 'none',
         notes: params.notes, flows: params.flows ?? [], stackFrames: cloneFrames(params.stackFrames), density,
       },
       debugVars: buildVars({

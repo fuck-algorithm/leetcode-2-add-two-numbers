@@ -53,6 +53,7 @@ export interface AlgorithmSnapshot {
     digit: number | null
   }
   nodeStage: 'idle' | 'allocated' | 'linked'
+  focus: 'none' | 'l1' | 'l2' | 'inputs' | 'result'
   notes: string[]
   flows: FlowEvent[]
   stackFrames: StackFrameState[]

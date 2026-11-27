@@ -12,6 +12,7 @@ const baseSnapshot: AlgorithmSnapshot = {
   carryOut: 0,
   currentDigits: { l1: null, l2: null, sum: null, digit: null },
   nodeStage: 'idle',
+  focus: 'none',
   notes: [],
   flows: [],
   stackFrames: [],
@@ -34,7 +35,18 @@ describe('drawScene teaching states', () => {
     const svg = render(baseSnapshot)
     expect(svg.querySelector('.compute-expression')?.textContent).toBe('等待读取输入位，再开始求和')
     expect(svg.querySelector('.carry-box')).toBeNull()
+    expect(svg.querySelectorAll('.list-node.active')).toHaveLength(0)
     expect(svg.textContent).not.toContain('0 + 0 + 0 = 0')
+  })
+
+  it('shows an input pointer as current only after alignment reaches the input stage', () => {
+    const setup = render({ ...baseSnapshot, pointers: { l1: 0, l2: 0, result: -1 } })
+    expect(setup.querySelectorAll('.list-node.active')).toHaveLength(0)
+
+    const aligned = render({ ...baseSnapshot, pointers: { l1: 0, l2: 0, result: -1 }, focus: 'l1' })
+    expect(aligned.querySelectorAll('.list-node.active')).toHaveLength(1)
+    expect(aligned.textContent).toContain('L1 当前位')
+    expect(aligned.textContent).not.toContain('L2 当前位')
   })
 
   it('shows allocated node before it is linked into the result', () => {
@@ -42,6 +54,7 @@ describe('drawScene teaching states', () => {
       ...baseSnapshot,
       currentDigits: { l1: 2, l2: 5, sum: 7, digit: 7 },
       nodeStage: 'allocated',
+      focus: 'none',
     })
     expect(svg.querySelector('.allocated-node-label')?.textContent).toBe('节点 7')
     expect(svg.querySelector('.flow-group')).toBeNull()
@@ -55,6 +68,7 @@ describe('drawScene teaching states', () => {
       pointers: { l1: 0, l2: 0, result: 0 },
       currentDigits: { l1: 2, l2: 5, sum: 7, digit: 7 },
       nodeStage: 'linked',
+      focus: 'result',
       flows: [{ kind: 'sum_to_result', label: 'result', value: '7' }],
     })
     expect(svg.querySelector('.flow-label')?.textContent).toBe('本位写入结果：7')

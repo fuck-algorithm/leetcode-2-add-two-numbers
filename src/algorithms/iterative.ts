@@ -220,6 +220,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
     carryOut?: number
     flows?: AlgorithmSnapshot['flows']
     nodeStage?: AlgorithmSnapshot['nodeStage']
+    focus?: AlgorithmSnapshot['focus']
   }): AlgorithmSnapshot => {
     const a = params.a ?? null
     const b = params.b ?? null
@@ -240,6 +241,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       carryOut,
       currentDigits: { l1: a, l2: b, sum, digit },
       nodeStage: params.nodeStage ?? 'idle',
+      focus: params.focus ?? 'none',
       notes: params.notes,
       flows: params.flows ?? [],
       stackFrames: [],
@@ -260,6 +262,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
     carryOut?: number
     flows?: AlgorithmSnapshot['flows']
     nodeStage?: AlgorithmSnapshot['nodeStage']
+    focus?: AlgorithmSnapshot['focus']
     vars?: DebugVariable[]
   }) => {
     const a = params.a ?? null
@@ -284,6 +287,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
         carryOut: params.carryOut,
         flows: params.flows,
         nodeStage: params.nodeStage,
+        focus: params.focus,
       }),
       debugVars:
         params.vars ??
@@ -339,9 +343,10 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
     pushStep({
       token: 'loop.alignDigits',
       description: `对齐第 ${Math.max(i, j) + 1} 位输入`,
-      notes: ['链表从个位开始；本轮按各自当前位置配对，缺少的节点暂按 0 补位'],
+      notes: ['链表从个位开始；本轮配对各自当前节点，缺少的一边才按 0 补位'],
       a,
       b,
+      focus: 'inputs',
     })
 
     pushStep({
@@ -350,7 +355,8 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       notes: [a === null ? 'l1 已到 null，本轮按 0 处理' : '从 l1 节点读取当前数值'],
       a,
       b,
-      flows: a === null ? [] : [{ kind: 'l1_to_sum', label: 'l1 -> sum', value: String(a) }],
+      flows: a === null ? [] : [{ kind: 'l1_to_sum', label: 'L1 读出', value: String(a) }],
+      focus: a === null ? 'none' : 'l1',
     })
 
     pushStep({
@@ -359,7 +365,8 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       notes: [b === null ? 'l2 已到 null，本轮按 0 处理' : '从 l2 节点读取当前数值'],
       a,
       b,
-      flows: b === null ? [] : [{ kind: 'l2_to_sum', label: 'l2 -> sum', value: String(b) }],
+      flows: b === null ? [] : [{ kind: 'l2_to_sum', label: 'L2 读出', value: String(b) }],
+      focus: b === null ? 'none' : 'l2',
     })
 
     const carryIn = carry
@@ -379,10 +386,11 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       carryOut: nextCarry,
       timelineLabel: '求和',
       flows: [
-        { kind: 'carry_to_sum', label: 'carry -> sum', value: String(carryIn) },
-        { kind: 'l1_to_sum', label: 'l1参与', value: String(a ?? 0) },
-        { kind: 'l2_to_sum', label: 'l2参与', value: String(b ?? 0) },
+        { kind: 'carry_to_sum', label: '带入进位', value: String(carryIn) },
+        { kind: 'l1_to_sum', label: 'L1 当前位', value: String(a ?? 0) },
+        { kind: 'l2_to_sum', label: 'L2 当前位', value: String(b ?? 0) },
       ],
+      focus: 'inputs',
     })
 
     pushStep({

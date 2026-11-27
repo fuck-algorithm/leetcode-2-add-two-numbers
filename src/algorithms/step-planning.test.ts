@@ -10,6 +10,8 @@ describe('algorithm step planning', () => {
     const tokens = steps.map((step) => step.token)
     expect(tokens).toContain('loop.splitDigit')
     expect(tokens.filter((token) => token === 'loop.alignDigits')).toHaveLength(3)
+    expect(steps.slice(0, 3).every((step) => step.snapshot.focus === 'none')).toBe(true)
+    expect(steps.find((step) => step.token === 'loop.alignDigits')?.snapshot.focus).toBe('inputs')
     expect(tokens.filter((token) => token === 'loop.compute')).toHaveLength(3)
     expect(tokens.filter((token) => token === 'loop.allocateNode')).toHaveLength(3)
     expect(tokens.filter((token) => token === 'loop.splitDigit')).toHaveLength(3)

@@ -92,9 +92,10 @@ function drawListRow(params: {
   values: number[]
   pointer: number
   row: 'l1' | 'l2' | 'result'
+  focus: AlgorithmSnapshot['focus']
   spacing: number
 }): RowGeometry {
-  const { root, startX, y, values, pointer, row, spacing } = params
+  const { root, startX, y, values, pointer, row, focus, spacing } = params
   const color = resolveColor(row)
   const centers: Point[] = []
 
@@ -119,7 +120,7 @@ function drawListRow(params: {
       .attr('width', NODE_WIDTH)
       .attr('height', NODE_HEIGHT)
       .attr('rx', NODE_RX)
-      .attr('class', pointer === index ? 'list-node active' : 'list-node')
+      .attr('class', pointer === index && (focus === row || (row === 'result' && focus === 'result')) ? 'list-node active' : 'list-node')
 
     nodeGroup
       .append('text')
@@ -135,7 +136,7 @@ function drawListRow(params: {
       .attr('class', 'node-index')
       .text(`节点 ${index}`)
 
-    if (pointer === index) {
+    if (pointer === index && (focus === row || (row === 'result' && focus === 'result'))) {
       nodeGroup
         .append('text')
         .attr('x', NODE_WIDTH / 2)
@@ -173,6 +174,15 @@ function drawListRow(params: {
     .attr('y', nullY + NODE_HEIGHT / 2 + 5)
     .attr('class', 'null-text')
     .text('null')
+
+  if (row === 'result' && values.length > 0 && focus === 'result') {
+    root
+      .append('text')
+      .attr('x', getPointFromPointer({ centers, nullPoint: { x: nullX + NODE_WIDTH / 2, y: nullY + NODE_HEIGHT / 2 } }, pointer).x)
+      .attr('y', y + NODE_HEIGHT + 28)
+      .attr('class', 'result-focus-hint')
+      .text('新答案尾节点')
+  }
 
   if (row === 'result' && values.length === 0) {
     root
@@ -420,6 +430,7 @@ export function drawScene({ root, width, height, snapshot, scene }: DrawScenePar
     values: snapshot.l1,
     pointer: snapshot.pointers.l1,
     row: 'l1',
+    focus: snapshot.focus,
     spacing,
   })
 
@@ -430,6 +441,7 @@ export function drawScene({ root, width, height, snapshot, scene }: DrawScenePar
     values: snapshot.l2,
     pointer: snapshot.pointers.l2,
     row: 'l2',
+    focus: snapshot.focus,
     spacing,
   })
 
@@ -440,6 +452,7 @@ export function drawScene({ root, width, height, snapshot, scene }: DrawScenePar
     values: snapshot.result,
     pointer: snapshot.pointers.result,
     row: 'result',
+    focus: snapshot.focus,
     spacing,
   })
 

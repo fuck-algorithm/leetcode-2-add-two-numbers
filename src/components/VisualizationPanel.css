@@ -150,10 +150,16 @@
   font-weight: 700;
 }
 
-.empty-result-hint {
+.empty-result-hint,
+.result-focus-hint {
   fill: #8fa8c2;
   text-anchor: middle;
   font-size: 11px;
+}
+
+.result-focus-hint {
+  fill: #ffd9aa;
+  font-weight: 700;
 }
 
 .carry-box {
