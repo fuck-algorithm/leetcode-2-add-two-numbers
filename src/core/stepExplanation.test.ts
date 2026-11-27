@@ -13,6 +13,7 @@ describe('explainStep', () => {
     expect(new Set(explanations.map(({ narration }) => narration)).size).toBeGreaterThan(1)
     expect(explanations.slice(1).every(({ narration }, index) => narration !== explanations[index]?.narration)).toBe(true)
     expect(explanations.some(({ narration }) => narration.includes('进位'))).toBe(true)
+    expect(explanations.every(({ operation, narration }) => operation.length > 0 && narration.length > 0)).toBe(true)
   })
 
   it('explains what the next frame will do, including the final frame', () => {

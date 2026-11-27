@@ -38,7 +38,7 @@ private ListNode dfs(ListNode l1, ListNode l2, int carry) {
     return node;
 }`,
       lineMap: {
-        'entry.call': [4], 'base.check': [5], 'base.return': [6], 'compute.sum': [8, 9, 10],
+        'entry.call': [4], 'base.check': [5], 'base.evaluate': [5], 'base.return': [6], 'compute.sum': [8, 9, 10],
         'split.digit': [11], 'split.carry': [12], 'node.allocate': [13], 'node.create': [13],
         'recurse.call': [14], 'recurse.return': [14], 'return.node': [15],
       },
@@ -60,7 +60,7 @@ private ListNode dfs(ListNode l1, ListNode l2, int carry) {
         node.next = self.dfs(None if l1 is None else l1.next, None if l2 is None else l2.next, next_carry)
         return node`,
       lineMap: {
-        'entry.call': [5], 'base.check': [6], 'base.return': [7], 'compute.sum': [10],
+        'entry.call': [5], 'base.check': [6], 'base.evaluate': [6], 'base.return': [7], 'compute.sum': [10],
         'split.digit': [11], 'split.carry': [12], 'node.allocate': [13], 'node.create': [13],
         'recurse.call': [14], 'recurse.return': [14], 'return.node': [15],
       },
@@ -88,7 +88,7 @@ private ListNode dfs(ListNode l1, ListNode l2, int carry) {
     return dfs(l1, l2, 0)
 }`,
       lineMap: {
-        'entry.call': [3], 'base.check': [4], 'base.return': [5], 'compute.sum': [10],
+        'entry.call': [3], 'base.check': [4], 'base.evaluate': [4], 'base.return': [5], 'compute.sum': [10],
         'split.digit': [11], 'split.carry': [12], 'node.allocate': [13], 'node.create': [13],
         'recurse.call': [17], 'recurse.return': [17], 'return.node': [18],
       },
@@ -111,7 +111,7 @@ private ListNode dfs(ListNode l1, ListNode l2, int carry) {
   return dfs(l1, l2, 0);
 }`,
       lineMap: {
-        'entry.call': [2], 'base.check': [3], 'base.return': [4], 'compute.sum': [8],
+        'entry.call': [2], 'base.check': [3], 'base.evaluate': [3], 'base.return': [4], 'compute.sum': [8],
         'split.digit': [9], 'split.carry': [10], 'node.allocate': [11], 'node.create': [11],
         'recurse.call': [12], 'recurse.return': [12], 'return.node': [13],
       },
@@ -128,8 +128,10 @@ function buildVars(params: {
   return [
     { name: 'depth', value: String(depth), token: 'entry.call', type: 'frame' },
     { name: 'l1', value: i < l1Length ? `node(${a ?? 0})` : 'null', token: 'entry.call', type: 'pointer' },
+    { name: 'l1', value: i < l1Length ? `node(${a ?? 0})` : 'null', token: 'base.evaluate', type: 'pointer' },
     { name: 'l2', value: j < l2Length ? `node(${b ?? 0})` : 'null', token: 'entry.call', type: 'pointer' },
-    { name: 'carry', value: String(carry), token: 'base.check', type: 'number' },
+    { name: 'l2', value: j < l2Length ? `node(${b ?? 0})` : 'null', token: 'base.evaluate', type: 'pointer' },
+    { name: 'carry', value: String(carry), token: 'base.evaluate', type: 'number' },
     { name: 'a', value: String(a ?? 0), token: 'compute.sum', type: 'number' },
     { name: 'b', value: String(b ?? 0), token: 'compute.sum', type: 'number' },
     { name: 'sum', value: sum === null ? '-' : String(sum), token: 'compute.sum', type: 'number' },
@@ -148,7 +150,7 @@ export function buildRecursiveSteps(l1: number[], l2: number[]): AlgorithmStep[]
     token: string; description: string; notes: string[]; stackFrames: StackFrameState[]
     i: number; j: number; carryIn: number; carryOut: number; a?: number | null; b?: number | null
     sum?: number | null; digit?: number | null; resultPreview?: number[]
-    flows?: AlgorithmSnapshot['flows']; timelineLabel?: string
+    flows?: AlgorithmSnapshot['flows']; timelineLabel?: string; nodeStage?: AlgorithmSnapshot['nodeStage']
   }) => {
     const resultPreview = params.resultPreview ? [...params.resultPreview] : []
     const a = params.a ?? null
@@ -161,6 +163,7 @@ export function buildRecursiveSteps(l1: number[], l2: number[]): AlgorithmStep[]
         l1, l2, result: resultPreview,
         pointers: { l1: pointerAt(params.i, l1.length), l2: pointerAt(params.j, l2.length), result: resultPreview.length > 0 ? 0 : -1 },
         carryIn: params.carryIn, carryOut: params.carryOut, currentDigits: { l1: a, l2: b, sum, digit },
+        nodeStage: params.nodeStage ?? 'idle',
         notes: params.notes, flows: params.flows ?? [], stackFrames: cloneFrames(params.stackFrames), density,
       },
       debugVars: buildVars({
@@ -176,6 +179,8 @@ export function buildRecursiveSteps(l1: number[], l2: number[]): AlgorithmStep[]
     const stackEnter = [...stack, currentFrame]
     pushStep({ token: 'entry.call', description: `进入递归层 depth=${depth}`, notes: ['递归进入：创建新的调用栈帧'], stackFrames: stackEnter, i, j, carryIn: carry, carryOut: carry, timelineLabel: depth === 0 ? '递归开始' : undefined })
     pushStep({ token: 'base.check', description: '检查递归终止条件', notes: ['若 l1/l2 都为 null 且 carry 为 0，则返回 null'], stackFrames: stackEnter, i, j, carryIn: carry, carryOut: carry })
+
+    pushStep({ token: 'base.evaluate', description: `终止条件判断：L1${i >= l1.length ? '为空' : '还有节点'}、L2${j >= l2.length ? '为空' : '还有节点'}、carry=${carry}`, notes: ['三个条件必须同时满足才返回 null；只要还有节点或进位，就需要继续构造结果'], stackFrames: stackEnter, i, j, carryIn: carry, carryOut: carry })
 
     const done = i >= l1.length && j >= l2.length && carry === 0
     if (done) {
@@ -198,14 +203,14 @@ export function buildRecursiveSteps(l1: number[], l2: number[]): AlgorithmStep[]
     ] })
     pushStep({ token: 'split.digit', description: `拆出本位数字: ${sum} % 10 = ${digit}`, notes: ['余数成为当前递归层负责的结果节点值'], ...shared, flows: [{ kind: 'sum_to_result', label: '本位数字', value: String(digit) }] })
     pushStep({ token: 'split.carry', description: `计算传递进位: ${sum} / 10 = ${nextCarry}`, notes: ['整除结果作为下一层递归的 carry 参数'], ...shared, flows: [{ kind: 'sum_to_carry', label: '进位传给下一层', value: String(nextCarry) }] })
-    pushStep({ token: 'node.allocate', description: `申请节点对象 ListNode(${digit})`, notes: ['节点已分配但还未与其他节点相连；先深入递归，返回时再接 next'], ...shared })
-    pushStep({ token: 'node.create', description: `创建当前层节点值 ${digit}`, notes: ['当前节点只保存本位；next 要等子递归返回后才能连接'], ...shared, resultPreview: [digit], flows: [{ kind: 'sum_to_result', label: '当前节点', value: String(digit) }] })
+    pushStep({ token: 'node.allocate', description: `申请节点对象 ListNode(${digit})`, notes: ['节点对象已分配但尚未连接到结果链'], ...shared, nodeStage: 'allocated' })
+    pushStep({ token: 'node.create', description: `把本位数字 ${digit} 写入新节点`, notes: ['当前节点只保存本位数字；它还未接入答案链，next 要等子递归返回后连接'], ...shared, nodeStage: 'allocated' })
     pushStep({ token: 'recurse.call', description: `递归调用下一层，携带 nextCarry=${nextCarry}`, notes: ['参数传递：i+1, j+1, nextCarry'], ...shared, flows: [{ kind: 'recurse_in', label: 'call dfs(next)', value: String(nextCarry) }] })
 
     const child = dfs(i + 1, j + 1, nextCarry, computeStack)
     const nodeResult = [digit, ...child]
     const returnStack = [...stack, { ...currentFrame, status: 'return' as const }]
-    pushStep({ token: 'recurse.return', description: '子递归返回，将返回链表接到 node.next', notes: ['接收返回值：把 child 链表挂到当前节点 next'], stackFrames: returnStack, i, j, carryIn: carry, carryOut: nextCarry, a, b, sum, digit, resultPreview: nodeResult, flows: [{ kind: 'recurse_out', label: 'child -> node.next' }] })
+    pushStep({ token: 'recurse.return', description: '子递归返回，将返回链表接到 node.next', notes: ['接收返回值：把 child 链表挂到当前节点 next'], stackFrames: returnStack, i, j, carryIn: carry, carryOut: nextCarry, a, b, sum, digit, resultPreview: nodeResult, nodeStage: 'linked', flows: [{ kind: 'recurse_out', label: 'child -> node.next' }] })
     pushStep({ token: 'return.node', description: `返回当前子链表头，长度=${nodeResult.length}`, notes: ['递归退出：把当前构造好的链表头返回给上一层'], stackFrames: returnStack, i, j, carryIn: carry, carryOut: nextCarry, a, b, sum, digit, resultPreview: nodeResult, timelineLabel: depth === 0 ? '递归返回' : undefined })
     return nodeResult
   }

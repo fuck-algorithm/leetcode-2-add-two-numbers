@@ -174,6 +174,15 @@ function drawListRow(params: {
     .attr('class', 'null-text')
     .text('null')
 
+  if (row === 'result' && values.length === 0) {
+    root
+      .append('text')
+      .attr('x', startX + NODE_WIDTH / 2)
+      .attr('y', y + NODE_HEIGHT + 28)
+      .attr('class', 'empty-result-hint')
+      .text('答案节点会从这里开始连接')
+  }
+
   if (values.length > 0) {
     root
       .append('line')
@@ -205,56 +214,94 @@ function drawComputeArea(
     .attr('rx', 14)
     .attr('class', 'compute-box')
 
-  const l1Value = snapshot.currentDigits.l1 ?? 0
-  const l2Value = snapshot.currentDigits.l2 ?? 0
-  const sumValue = snapshot.currentDigits.sum ?? l1Value + l2Value + snapshot.carryIn
-  const digitValue = snapshot.currentDigits.digit ?? (sumValue % 10)
+  const hasSum = snapshot.currentDigits.sum !== null
+  const l1Value = snapshot.currentDigits.l1
+  const l2Value = snapshot.currentDigits.l2
+  const sumValue = snapshot.currentDigits.sum
+  const digitValue = snapshot.currentDigits.digit
+  const hasAllocatedNode = snapshot.nodeStage === 'allocated' || snapshot.nodeStage === 'linked'
 
   root
     .append('text')
     .attr('x', x)
     .attr('y', y - 18)
     .attr('class', 'compute-title')
-    .text('当前位计算')
+    .text(hasSum ? '本位计算结果' : '这一轮要做什么')
 
-  root
-    .append('text')
-    .attr('x', x)
-    .attr('y', y + 2)
-    .attr('class', 'compute-expression')
-    .text(`${l1Value} + ${l2Value} + ${snapshot.carryIn} = ${sumValue}`)
+  if (hasSum) {
+    root
+      .append('text')
+      .attr('x', x)
+      .attr('y', y + 2)
+      .attr('class', 'compute-expression')
+      .text(`${l1Value ?? 0} + ${l2Value ?? 0} + ${snapshot.carryIn} = ${sumValue}`)
 
-  root
-    .append('text')
-    .attr('x', x)
-    .attr('y', y + 22)
-    .attr('class', 'compute-expression')
-    .text(`本位写 ${digitValue}；进位给下一位 ${snapshot.carryOut}`)
+    root
+      .append('text')
+      .attr('x', x)
+      .attr('y', y + 22)
+      .attr('class', 'compute-expression')
+      .text(digitValue === null ? '正在读取当前位，尚未开始求和' : `本位 ${digitValue}；进位 ${snapshot.carryOut}`)
+  } else if (snapshot.nodeStage === 'linked') {
+    root
+      .append('text')
+      .attr('x', x)
+      .attr('y', y + 12)
+      .attr('class', 'compute-expression')
+      .text('子链表已接回当前节点')
+  } else {
+    root
+      .append('text')
+      .attr('x', x)
+      .attr('y', y + 12)
+      .attr('class', 'compute-expression')
+      .text('等待读取输入位，再开始求和')
+  }
+
+  if (hasAllocatedNode) {
+    root
+      .append('rect')
+      .attr('x', x - 30)
+      .attr('y', y + 34)
+      .attr('width', 60)
+      .attr('height', 38)
+      .attr('rx', 9)
+      .attr('class', 'allocated-node')
+
+    root
+      .append('text')
+      .attr('x', x)
+      .attr('y', y + 58)
+      .attr('class', 'allocated-node-label')
+      .text(`节点 ${digitValue ?? ''}`)
+  }
 
   const carryX = x + 170
   const carryY = y - 4
-  root
-    .append('rect')
-    .attr('x', carryX - 52)
-    .attr('y', carryY - 30)
-    .attr('width', 104)
-    .attr('height', 60)
-    .attr('rx', 10)
-    .attr('class', 'carry-box')
+  if (hasSum) {
+    root
+      .append('rect')
+      .attr('x', carryX - 52)
+      .attr('y', carryY - 30)
+      .attr('width', 104)
+      .attr('height', 60)
+      .attr('rx', 10)
+      .attr('class', 'carry-box')
 
-  root
-    .append('text')
-    .attr('x', carryX)
-    .attr('y', carryY - 8)
-    .attr('class', 'carry-label')
-    .text('进位给下一位')
+    root
+      .append('text')
+      .attr('x', carryX)
+      .attr('y', carryY - 8)
+      .attr('class', 'carry-label')
+      .text('进位给下一位')
 
-  root
-    .append('text')
-    .attr('x', carryX)
-    .attr('y', carryY + 14)
-    .attr('class', 'carry-value')
-    .text(String(snapshot.carryOut))
+    root
+      .append('text')
+      .attr('x', carryX)
+      .attr('y', carryY + 14)
+      .attr('class', 'carry-value')
+      .text(String(snapshot.carryOut))
+  }
 
   return {
     computeCenter: { x, y: y - 4 },
@@ -356,7 +403,7 @@ export function drawScene({ root, width, height, snapshot, scene }: DrawScenePar
     .attr('class', 'scene-title')
     .text('算法分镜画布（支持拖拽/缩放）')
 
-  const noteText = snapshot.notes[0] ?? '从当前位开始处理，空节点按 0 计算'
+  const noteText = snapshot.notes[0] ?? '从个位开始逐位相加；空节点按 0 处理'
   root
     .append('text')
     .attr('x', width / 2)

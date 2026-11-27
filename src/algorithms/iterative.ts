@@ -219,6 +219,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
     carryIn?: number
     carryOut?: number
     flows?: AlgorithmSnapshot['flows']
+    nodeStage?: AlgorithmSnapshot['nodeStage']
   }): AlgorithmSnapshot => {
     const a = params.a ?? null
     const b = params.b ?? null
@@ -238,6 +239,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       carryIn,
       carryOut,
       currentDigits: { l1: a, l2: b, sum, digit },
+      nodeStage: params.nodeStage ?? 'idle',
       notes: params.notes,
       flows: params.flows ?? [],
       stackFrames: [],
@@ -257,6 +259,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
     carryIn?: number
     carryOut?: number
     flows?: AlgorithmSnapshot['flows']
+    nodeStage?: AlgorithmSnapshot['nodeStage']
     vars?: DebugVariable[]
   }) => {
     const a = params.a ?? null
@@ -280,6 +283,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
         carryIn: params.carryIn,
         carryOut: params.carryOut,
         flows: params.flows,
+        nodeStage: params.nodeStage,
       }),
       debugVars:
         params.vars ??
@@ -416,6 +420,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       digit,
       carryIn,
       carryOut: nextCarry,
+      nodeStage: 'allocated',
     })
 
     result.push(digit)
@@ -430,6 +435,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       digit,
       carryIn,
       carryOut: nextCarry,
+      nodeStage: 'linked',
       flows: [{ kind: 'sum_to_result', label: 'sum -> result', value: String(digit) }],
     })
 

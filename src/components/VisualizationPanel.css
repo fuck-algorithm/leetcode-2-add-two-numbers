@@ -135,6 +135,27 @@
   font-size: 13px;
 }
 
+.allocated-node {
+  fill: #f1a93a;
+  fill-opacity: 0.18;
+  stroke: #f1a93a;
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.allocated-node-label {
+  fill: #ffe0a6;
+  text-anchor: middle;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.empty-result-hint {
+  fill: #8fa8c2;
+  text-anchor: middle;
+  font-size: 11px;
+}
+
 .carry-box {
   fill: rgba(77, 191, 122, 0.16);
   stroke: #58bd7e;
