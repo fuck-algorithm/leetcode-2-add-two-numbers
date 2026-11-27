@@ -54,11 +54,27 @@
   pointer-events: none;
 }
 
+.flow-group--context {
+  filter: saturate(0.35);
+}
+
+.flow-group--focus .flow-label {
+  font-weight: 700;
+}
+
 .flow-label {
   paint-order: stroke;
   stroke: #0d1b2c;
   stroke-width: 4px;
   stroke-linejoin: round;
+}
+
+.flow-group--context {
+  opacity: 0.24;
+}
+
+.flow-group--focus {
+  opacity: 1;
 }
 
 .row-title {
@@ -133,6 +149,42 @@
   fill: #dceeff;
   text-anchor: middle;
   font-size: 13px;
+  transition: opacity 140ms ease;
+}
+
+.compute-expression--context {
+  opacity: 0.4;
+}
+
+.compute-expression--focus {
+  fill: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.allocated-node-label {
+  opacity: 0.5;
+}
+
+.allocated-node-label--focus {
+  opacity: 1;
+  font-size: 14px;
+}
+
+.carry-value {
+  opacity: 0.5;
+}
+
+.carry-value--focus {
+  opacity: 1;
+  fill: #ffffff;
+  font-size: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compute-expression {
+    transition: none;
+  }
 }
 
 .allocated-node {

@@ -197,15 +197,11 @@ export function buildRecursiveSteps(l1: number[], l2: number[]): AlgorithmStep[]
     const nextCarry = Math.floor(sum / 10)
     const computeStack = [...stack, { ...currentFrame, status: 'compute' as const }]
     const shared = { stackFrames: computeStack, i, j, carryIn: carry, carryOut: nextCarry, a, b, sum, digit }
-    pushStep({ token: 'compute.sum', description: `sum = ${a ?? 0} + ${b ?? 0} + ${carry} = ${sum}`, notes: ['先把两个当前位和传入进位相加'], ...shared, flows: [
-      { kind: 'l1_to_sum', label: 'l1 -> sum', value: String(a ?? 0) },
-      { kind: 'l2_to_sum', label: 'l2 -> sum', value: String(b ?? 0) },
-      { kind: 'carry_to_sum', label: 'carry -> sum', value: String(carry) },
-    ] })
-    pushStep({ token: 'split.digit', description: `拆出本位数字: ${sum} % 10 = ${digit}`, notes: ['余数成为当前递归层负责的结果节点值'], ...shared, flows: [{ kind: 'sum_to_result', label: '本位数字', value: String(digit) }] })
-    pushStep({ token: 'split.carry', description: `计算传递进位: ${sum} / 10 = ${nextCarry}`, notes: ['整除结果作为下一层递归的 carry 参数'], ...shared, flows: [{ kind: 'sum_to_carry', label: '进位传给下一层', value: String(nextCarry) }] })
-    pushStep({ token: 'node.allocate', description: `申请节点对象 ListNode(${digit})`, notes: ['节点对象已分配但尚未连接到结果链'], ...shared, nodeStage: 'allocated' })
-    pushStep({ token: 'node.create', description: `把本位数字 ${digit} 写入新节点`, notes: ['当前节点只保存本位数字；它还未接入答案链，next 要等子递归返回后连接'], ...shared, nodeStage: 'allocated' })
+    pushStep({ token: 'compute.sum', description: `sum = ${a ?? 0} + ${b ?? 0} + ${carry} = ${sum}`, notes: ['把刚读取的两位与本层收到的进位相加；这一帧只聚焦计算结果'], ...shared, flows: [{ kind: 'carry_to_sum', label: '带入进位', value: String(carry) }], focus: 'sum' })
+    pushStep({ token: 'split.digit', description: `拆出本位数字: ${sum} % 10 = ${digit}`, notes: ['余数成为当前递归层负责的结果节点值'], ...shared, focus: 'digit' })
+    pushStep({ token: 'split.carry', description: `计算传递进位: ${sum} / 10 = ${nextCarry}`, notes: ['整除结果作为下一层递归的 carry 参数'], ...shared, focus: 'carry', flows: [{ kind: 'sum_to_carry', label: '进位传给下一层', value: String(nextCarry) }] })
+    pushStep({ token: 'node.allocate', description: `申请节点对象 ListNode(${digit})`, notes: ['节点对象已分配但尚未连接到结果链'], ...shared, nodeStage: 'allocated', focus: 'digit' })
+    pushStep({ token: 'node.create', description: `把本位数字 ${digit} 写入新节点`, notes: ['当前节点只保存本位数字；它还未接入答案链，next 要等子递归返回后连接'], ...shared, nodeStage: 'allocated', focus: 'digit' })
     pushStep({ token: 'recurse.call', description: `递归调用下一层，携带 nextCarry=${nextCarry}`, notes: ['参数传递：i+1, j+1, nextCarry'], ...shared, flows: [{ kind: 'recurse_in', label: 'call dfs(next)', value: String(nextCarry) }] })
 
     const child = dfs(i + 1, j + 1, nextCarry, computeStack)

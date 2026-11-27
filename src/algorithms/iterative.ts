@@ -355,7 +355,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       notes: [a === null ? 'l1 已到 null，本轮按 0 处理' : '从 l1 节点读取当前数值'],
       a,
       b,
-      flows: a === null ? [] : [{ kind: 'l1_to_sum', label: 'L1 读出', value: String(a) }],
+      flows: [],
       focus: a === null ? 'none' : 'l1',
     })
 
@@ -365,7 +365,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       notes: [b === null ? 'l2 已到 null，本轮按 0 处理' : '从 l2 节点读取当前数值'],
       a,
       b,
-      flows: b === null ? [] : [{ kind: 'l2_to_sum', label: 'L2 读出', value: String(b) }],
+      flows: [],
       focus: b === null ? 'none' : 'l2',
     })
 
@@ -385,12 +385,8 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       carryIn,
       carryOut: nextCarry,
       timelineLabel: '求和',
-      flows: [
-        { kind: 'carry_to_sum', label: '带入进位', value: String(carryIn) },
-        { kind: 'l1_to_sum', label: 'L1 当前位', value: String(a ?? 0) },
-        { kind: 'l2_to_sum', label: 'L2 当前位', value: String(b ?? 0) },
-      ],
-      focus: 'inputs',
+      flows: [{ kind: 'carry_to_sum', label: '带入进位', value: String(carryIn) }],
+      focus: 'sum',
     })
 
     pushStep({
@@ -403,6 +399,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       digit,
       carryIn,
       carryOut: nextCarry,
+      focus: 'digit',
     })
 
     pushStep({
@@ -415,6 +412,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       digit,
       carryIn,
       carryOut: nextCarry,
+      focus: 'carry',
       flows: [{ kind: 'sum_to_carry', label: '进位传给下一位', value: String(nextCarry) }],
     })
 
@@ -429,6 +427,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       carryIn,
       carryOut: nextCarry,
       nodeStage: 'allocated',
+      focus: 'digit',
     })
 
     result.push(digit)
@@ -444,6 +443,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       carryIn,
       carryOut: nextCarry,
       nodeStage: 'linked',
+      focus: 'result',
       flows: [{ kind: 'sum_to_result', label: 'sum -> result', value: String(digit) }],
     })
 
@@ -459,6 +459,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       digit,
       carryIn,
       carryOut: carry,
+      focus: 'sum',
       flows: [{ kind: 'sum_to_carry', label: 'sum -> carry', value: String(carry) }],
     })
 
@@ -472,6 +473,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       digit,
       carryIn,
       carryOut: carry,
+      focus: 'result',
     })
 
     if (a !== null) {
@@ -479,7 +481,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       pushStep({
         token: 'loop.moveL1',
         description: `L1 指针前进到第 ${i} 位`,
-        notes: ['当前位已经读取并参与求和，L1 前进后不会重复使用它'],
+        notes: ['当前位已经读出并参与求和；只移动 L1，L2 保持自己的位置'],
         a,
         b,
         sum,
@@ -494,7 +496,7 @@ export function buildIterativeSteps(l1: number[], l2: number[]): AlgorithmStep[]
       pushStep({
         token: 'loop.moveL2',
         description: `L2 指针前进到第 ${j} 位`,
-        notes: ['当前位已经读取并参与求和，L2 前进后不会重复使用它'],
+        notes: ['当前位已经读出并参与求和；现在单独移动 L2，准备下一轮'],
         a,
         b,
         sum,

@@ -61,9 +61,10 @@ function drawArrow(
   from: Point,
   to: Point,
   color: string,
-  label: string
+  label: string,
+  emphasis = true
 ) {
-  const group = root.append('g').attr('class', 'flow-group')
+  const group = root.append('g').attr('class', emphasis ? 'flow-group flow-group--focus' : 'flow-group flow-group--context')
   const midX = (from.x + to.x) / 2
   const midY = (from.y + to.y) / 2 - 26
   const curve = `M${from.x},${from.y} Q${midX},${midY} ${to.x},${to.y}`
@@ -73,7 +74,8 @@ function drawArrow(
     .attr('d', curve)
     .attr('fill', 'none')
     .attr('stroke', color)
-    .attr('stroke-width', 2.2)
+    .attr('stroke-width', emphasis ? 2.2 : 1.4)
+    .attr('opacity', emphasis ? 1 : 0.22)
     .attr('marker-end', 'url(#arrow-head)')
 
   group
@@ -82,6 +84,7 @@ function drawArrow(
     .attr('y', midY - 6)
     .attr('class', 'flow-label')
     .attr('fill', color)
+    .attr('opacity', emphasis ? 1 : 0.3)
     .text(label)
 }
 
@@ -230,6 +233,9 @@ function drawComputeArea(
   const sumValue = snapshot.currentDigits.sum
   const digitValue = snapshot.currentDigits.digit
   const hasAllocatedNode = snapshot.nodeStage === 'allocated' || snapshot.nodeStage === 'linked'
+  const isDigitFocus = snapshot.focus === 'digit'
+  const isCarryFocus = snapshot.focus === 'carry'
+  const isSumFocus = snapshot.focus === 'sum'
 
   root
     .append('text')
@@ -243,14 +249,14 @@ function drawComputeArea(
       .append('text')
       .attr('x', x)
       .attr('y', y + 2)
-      .attr('class', 'compute-expression')
+      .attr('class', isSumFocus ? 'compute-expression compute-expression--focus' : 'compute-expression compute-expression--context')
       .text(`${l1Value ?? 0} + ${l2Value ?? 0} + ${snapshot.carryIn} = ${sumValue}`)
 
     root
       .append('text')
       .attr('x', x)
       .attr('y', y + 22)
-      .attr('class', 'compute-expression')
+      .attr('class', 'compute-expression compute-expression--context')
       .text(digitValue === null ? '正在读取当前位，尚未开始求和' : `本位 ${digitValue}；进位 ${snapshot.carryOut}`)
   } else if (snapshot.nodeStage === 'linked') {
     root
@@ -282,7 +288,7 @@ function drawComputeArea(
       .append('text')
       .attr('x', x)
       .attr('y', y + 58)
-      .attr('class', 'allocated-node-label')
+      .attr('class', isDigitFocus ? 'allocated-node-label allocated-node-label--focus' : 'allocated-node-label')
       .text(`节点 ${digitValue ?? ''}`)
   }
 
@@ -309,7 +315,7 @@ function drawComputeArea(
       .append('text')
       .attr('x', carryX)
       .attr('y', carryY + 14)
-      .attr('class', 'carry-value')
+      .attr('class', isCarryFocus ? 'carry-value carry-value--focus' : 'carry-value')
       .text(String(snapshot.carryOut))
   }
 
@@ -460,6 +466,7 @@ export function drawScene({ root, width, height, snapshot, scene }: DrawScenePar
 
   const stackAnchor =
     scene === 'recursive' ? drawStack(root, width - 260, topY + 70, snapshot) : { x: width - 180, y: topY + 80 }
+  const calculationIsFocus = snapshot.focus === 'sum'
 
   const sourceMap = {
     l1_to_sum: getPointFromPointer(l1Geometry, snapshot.pointers.l1),
@@ -492,7 +499,7 @@ export function drawScene({ root, width, height, snapshot, scene }: DrawScenePar
     const to = targetMap[flow.kind]
     const label = explainFlow(flow.kind, flow.value)
     const color = flow.kind.includes('recurse') ? '#f08a5d' : flow.kind.includes('carry') ? '#f1c05a' : '#7bc1ff'
-    drawArrow(root, from, to, color, label)
+    drawArrow(root, from, to, color, label, !calculationIsFocus || flow.kind === 'carry_to_sum' || flow.kind === 'sum_to_carry' || flow.kind === 'sum_to_result')
   })
 
   root

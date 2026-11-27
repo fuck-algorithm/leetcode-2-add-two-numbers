@@ -43,10 +43,30 @@ describe('drawScene teaching states', () => {
     const setup = render({ ...baseSnapshot, pointers: { l1: 0, l2: 0, result: -1 } })
     expect(setup.querySelectorAll('.list-node.active')).toHaveLength(0)
 
-    const aligned = render({ ...baseSnapshot, pointers: { l1: 0, l2: 0, result: -1 }, focus: 'l1' })
-    expect(aligned.querySelectorAll('.list-node.active')).toHaveLength(1)
-    expect(aligned.textContent).toContain('L1 当前位')
-    expect(aligned.textContent).not.toContain('L2 当前位')
+    const l1Read = render({ ...baseSnapshot, pointers: { l1: 0, l2: 0, result: -1 }, focus: 'l1' })
+    expect(l1Read.querySelectorAll('.list-node.active')).toHaveLength(1)
+    expect(l1Read.textContent).toContain('L1 当前位')
+    expect(l1Read.textContent).not.toContain('L2 当前位')
+  })
+
+  it('dims non-focus input flows while the arithmetic is the active focus', () => {
+    const svg = render({
+      ...baseSnapshot,
+      currentDigits: { l1: 2, l2: 5, sum: 7, digit: 7 },
+      focus: 'sum',
+      flows: [
+        { kind: 'l1_to_sum', label: 'L1', value: '2' },
+        { kind: 'l2_to_sum', label: 'L2', value: '5' },
+        { kind: 'carry_to_sum', label: '进位', value: '0' },
+      ],
+    })
+    const contextFlow = svg.querySelector('.flow-group--context')
+    const focusFlow = svg.querySelector('.flow-group--focus')
+    expect(contextFlow).not.toBeNull()
+    expect(contextFlow?.querySelector('path')).toHaveAttribute('opacity', '0.22')
+    expect(focusFlow).not.toBeNull()
+    expect(focusFlow?.querySelector('path')).toHaveAttribute('opacity', '1')
+    expect(svg.querySelector('.compute-expression--focus')).toHaveTextContent('2 + 5 + 0 = 7')
   })
 
   it('shows allocated node before it is linked into the result', () => {
